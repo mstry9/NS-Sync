@@ -1,4 +1,5 @@
 const https = require('https');
+const http = require('http');
 const { URL } = require('url');
 
 const SOURCE_URL = process.env.SOURCE_URL;
@@ -18,12 +19,12 @@ function requestJson(fullUrl, method, body, cb) {
   const opts = {
     protocol: u.protocol,
     hostname: u.hostname,
-    port: u.port || 443,
+    port: u.port || (u.protocol === 'http:' ? 80 : 443),
     path: u.pathname + u.search,
     method,
     headers: { 'Content-Type': 'application/json' }
   };
-  const req = https.request(opts, (res) => {
+  const req = (u.protocol === 'http:' ? http : https).request(opts, (res) => {
     let out = '';
     res.on('data', (c) => out += c);
     res.on('end', () => {
